@@ -19,7 +19,63 @@ function Character({kind='happy'}){return <div className={`character ${kind}`} a
 function Gift({onClick,opened}){return <motion.button className={`gift ${opened?'opened':''}`} onClick={onClick} whileHover={{y:-8,rotate:-2}} whileTap={{scale:.94}} aria-label="Open gift"><span className="gift-lid"/><span className="gift-bow">♧</span><span className="gift-box"/><span className="gift-ribbon"/><span className="gift-heart">♥</span></motion.button>}
 function App(){
  const [data,setData]=useState(load),[screen,setScreen]=useState('intro'),[noCount,setNoCount]=useState(0),[opened,setOpened]=useState(-1),[letter,setLetter]=useState(0),[candles,setCandles]=useState(true),[editor,setEditor]=useState(false),[lightbox,setLightbox]=useState(null),[dragging,setDragging]=useState(false),[musicOn,setMusicOn]=useState(false);
- const audio=useRef(null); const update=(k,v)=>setData(d=>({...d,[k]:v}));
+ const audio = useRef(null);
+const importInput = useRef(null);
+
+const exportCustomisations = () => {
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: 'application/json' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = 'birthday-customisations.json';
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+};
+
+const importCustomisations = (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+
+      if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
+        throw new Error('Invalid backup');
+      }
+
+      const restored = { ...starter, ...imported };
+
+      if (
+        !Array.isArray(restored.photos) ||
+        !Array.isArray(restored.letters) ||
+        !Array.isArray(restored.giftMessages)
+      ) {
+        throw new Error('Invalid backup data');
+      }
+
+      setData(restored);
+      alert('Your birthday customisations have been imported successfully! ❤️');
+    } catch {
+      alert('Could not import this file. Please select a valid birthday backup.');
+    }
+
+    e.target.value = '';
+  };
+
+  reader.readAsText(file);
+}; const update=(k,v)=>setData(d=>({...d,[k]:v}));
  useEffect(()=>{save(data)},[data]);
  useEffect(()=>{if(data.music){audio.current=new Audio(data.music);audio.current.loop=true;audio.current.volume=.35;if(musicOn)audio.current.play().catch(()=>{});else audio.current.pause()}},[data.music,musicOn]);
  const go=s=>{setScreen(s);setOpened(-1);window.scrollTo({top:0,behavior:'smooth'})};
