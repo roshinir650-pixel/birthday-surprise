@@ -108,7 +108,31 @@ const importCustomisations = (e) => {
    <section><h3>📷 Memories & photos</h3><div className={`dropzone ${dragging?'drag':''}`} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);addPhotos(e.dataTransfer.files)}}><Upload/><b>Drop photos here</b><span>or choose from your device · up to 30 photos</span><input type="file" accept="image/*" multiple onChange={e=>addPhotos(e.target.files)}/></div><p className="hint">{data.photos.length} photos added. Tap a photo in the scrapbook to preview it.</p>{data.photos.map((p,i)=><div className="photo-edit" key={p.id}><img src={p.src}/><div><input value={p.caption} placeholder="Caption" onChange={e=>changePhoto(p.id,'caption',e.target.value)}/><input value={p.date} placeholder="Date (optional)" onChange={e=>changePhoto(p.id,'date',e.target.value)}/><input value={p.description} placeholder="Description (optional)" onChange={e=>changePhoto(p.id,'description',e.target.value)}/><div className="photo-tools"><button onClick={()=>{const arr=[...data.photos];if(i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];update('photos',arr)}}>↑</button><button onClick={()=>{const arr=[...data.photos];if(i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];update('photos',arr)}}>↓</button><button className="delete" onClick={()=>update('photos',data.photos.filter(x=>x.id!==p.id))}><Trash2 size={14}/></button></div></div></div>)}</section>
    <section><h3>💌 Love letter</h3><label>Letter greeting<input value={data.letterHeading} onChange={e=>update('letterHeading',e.target.value)}/></label>{data.letters.map((l,i)=><label>Letter page {i+1}<textarea rows="7" value={l} onChange={e=>update('letters',data.letters.map((x,j)=>j===i?e.target.value:x))}/></label>)}<button className="add-page" onClick={()=>update('letters',[...data.letters,'Write another page of your letter here...'])}><Plus size={15}/> Add letter page</button></section>
    <section><h3>🎨 Look & music</h3><label>Accent colour<input type="color" value={data.accent} onChange={e=>update('accent',e.target.value)}/></label><label>Paper colour<input type="color" value={data.paper} onChange={e=>update('paper',e.target.value)}/></label><label className="music-upload"><Music size={16}/> Background music (MP3/audio)<input type="file" accept="audio/*" onChange={e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=()=>update('music',r.result);r.readAsDataURL(f)}}}/></label>{data.music&&<button className="remove-music" onClick={()=>{update('music','');setMusicOn(false)}}>Remove music</button>}</section>
-   <section><h3>👀 Preview & reset</h3><p className="hint">Your edits are saved automatically in this browser. Use Preview to close the editor and experience the website.</p><button className="preview-btn" onClick={()=>setEditor(false)}><Eye size={16}/> Preview website</button><button className="reset-btn" onClick={()=>{if(confirm('Reset all customisations to the original sample?')){setData(starter);localStorage.removeItem(KEY)}}}>Reset sample content</button></section>
+   <section><h3>👀 Preview & reset</h3><p className="hint">Your edits are saved automatically in this browser. Use Preview to close the editor and experience the website.</p><button
+  className="preview-btn"
+  onClick={exportCustomisations}
+  style={{ marginBottom: '10px' }}
+>
+  <Upload size={16} />
+  Download my customisations
+</button>
+
+<input
+  ref={importInput}
+  type="file"
+  accept=".json,application/json"
+  style={{ display: 'none' }}
+  onChange={importCustomisations}
+/>
+
+<button
+  className="preview-btn"
+  onClick={() => importInput.current?.click()}
+  style={{ marginBottom: '12px' }}
+>
+  <Upload size={16} />
+  Import my customisations
+</button><button className="preview-btn" onClick={()=>setEditor(false)}><Eye size={16}/> Preview website</button><button className="reset-btn" onClick={()=>{if(confirm('Reset all customisations to the original sample?')){setData(starter);localStorage.removeItem(KEY)}}}>Reset sample content</button></section>
   </div></motion.aside></motion.div>}</AnimatePresence>
   <AnimatePresence>{lightbox&&<motion.div className="lightbox" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setLightbox(null)}><button className="lightbox-close"><X/></button><img src={lightbox.src}/><div>{lightbox.caption}{lightbox.date&&` · ${lightbox.date}`}<small>{lightbox.description}</small></div></motion.div>}</AnimatePresence>
  </div>
