@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import birthdayData from './birthday-data.json';
 import {createRoot} from 'react-dom/client';
 import {AnimatePresence, motion} from 'framer-motion';
 import {Settings, X, ChevronLeft, ChevronRight, Heart, Upload, Trash2, Plus, Music, Eye, RotateCcw, GripVertical} from 'lucide-react';
@@ -10,9 +11,10 @@ const starter = {
     'Happy Birthday, bestie! ♥\nI hope this little surprise makes you smile. You deserve all the happiness in the world, today and every day. Thank you for being my favourite person and making ordinary moments feel special.\n\nI wish I could wrap all my love into a little gift and give it to you. Until then, here is a tiny scrapbook of us. ♥',
     'I am so grateful to have you in my life. Thank you for every laugh, every silly conversation, every little thing you do and every memory we keep making.\n\nMay this new year bring you closer to every dream you have. I will always be cheering for you. ♥',
     'Wishing you happiness, success, peace, good health, and countless reasons to smile. Keep being your wonderful self.\n\nHave the happiest birthday, my love!\nLove you! ♥'
-  ], finalWish:'May all the good things you’ve been waiting for finally find you ♥', yesText:'YES ❤️', noText:'NO 😈', tryAgain:'TRY AGAIN', giftsTitle:'Each gift has something for you...', giftInstruction:'CLICK ON THE GIFT', giftMessages:['A little reminder that you are loved more than you know. ♥','My favourite place will always be next to you.','Here is to many more birthdays and memories together!'], accent:'#b72d2c', paper:'#fff9ed', music:'', photos:[]
+  ], finalWish:'May all the good things you’ve been waiting for finally find you ♥', yesText:'YES ❤️', noText:'NO 😈', tryAgain:'TRY AGAIN', giftsTitle:'Each gift has something for you...', giftInstruction:'CLICK ON THE GIFT', giftMessages:['A little reminder that you are loved more than you know. ♥','My favourite place will always be next to you.','Here is to many more birthdays and memories together!'], accent:'#b72d2c', paper:'#fff9ed', music:'', photos:[],
+...birthdayData
 };
-const KEY='birthday-scrapbook-v1';
+const KEY='birthday-scrapbook-v2';
 function load(){try{return {...starter,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return starter}}
 function save(data){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{alert('Your browser storage is full. Try using smaller photos.')}}
 function Character({kind='happy'}){return <div className={`character ${kind}`} aria-label="cute cartoon character"><div className="char-hair"/><div className="char-face"><i/><i/><b/><span/></div><div className="char-body"/><div className="char-arm left"/><div className="char-arm right"/><div className="char-leg one"/><div className="char-leg two"/></div>}
